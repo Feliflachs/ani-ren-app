@@ -218,3 +218,52 @@ test('changing accounts during score hydration discards the old response', async
   pending.resolve({ items: [{ id: 'mal:1', statistics: { averageRating: 5 } }] });
   await assert.rejects(old, /sesión cambió/);
 });
+
+test('confirmed review saves do not depend on statistics; failed refresh can be retried separately', async () => {
+  const publication = {
+    id: '42', kind: 'review', userId: 'a',
+    author: { id: 'a', name: 'A', handle: 'a' },
+    createdAt: new Date().toISOString(), text: 'Review guardada.', rating: 4,
+    animeId: 'mal:1',
+    anime: { id: 'mal:1', externalId: 1, title: 'Anime 1', genres: [] },
+  };
+  const calls = [], keys = [];
+  let statisticsOffline = true;
+  const store = createRemoteStore({
+    request: async (route, options) => {
+      calls.push(route);
+      if (route === '/users/a') return { user: publication.author };
+      if (route === '/reviews') {
+        keys.push(options.operationId);
+        return { publication };
+      }
+      if (route === '/anime/statistics') {
+        if (statisticsOffline) throw new Error('No se pudieron actualizar las estadísticas.');
+        return { items: [{ id: 'mal:1', statistics: { averageRating: 4 } }] };
+      }
+      return { publication };
+    },
+  });
+  store.activate();
+  await store.load('/users/a');
+  const previousRevision = store.revision;
+  calls.length = 0;
+  const body = { animeId: 'mal:1', rating: 4, text: publication.text };
+  const saved = await store.mutate('/reviews', { method: 'POST', body });
+  assert.equal(saved.publication.id, '42');
+  assert.deepEqual(calls, ['/reviews']);
+  assert.equal(store.rawPublications.get('42').text, publication.text);
+  assert.ok(store.revision > previousRevision);
+  assert.equal(store.get(JSON.stringify(['/users/a', {}])), undefined);
+  assert.equal(store.error, '');
+
+  await assert.rejects(store.load('/publications/42'), /actualizar las estadísticas/);
+  assert.equal(store.rawPublications.has('42'), true);
+  statisticsOffline = false;
+  const refreshed = await store.load('/publications/42');
+  assert.equal(refreshed.publication.anime.statistics.averageRating, 4);
+  assert.equal(calls.filter(route => route === '/reviews').length, 1);
+
+  await store.mutate('/reviews', { method: 'POST', body });
+  assert.notEqual(keys[0], keys[1]);
+});

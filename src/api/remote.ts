@@ -174,7 +174,8 @@ export function createRemoteStore(api: ApiClient) {
     if (owner !== identity) throw new Error('La sesión cambió.');
     if ((!options.method || options.method === 'GET') && startedRevision !== revision)
       return result;
-    // Hydrate card scores in batches, before publishing the first response to the screen.
+    // Hydrate reads before showing cards. A confirmed write must not depend on
+    // an auxiliary statistics request; invalidated reads will refresh its scores.
     const pendingAnime = new Map<string, Wire[]>();
     function collect(value: unknown) {
       if (!value || typeof value !== 'object') return;
@@ -196,7 +197,7 @@ export function createRemoteStore(api: ApiClient) {
       }
       Object.values(row).forEach(collect);
     }
-    collect(result);
+    if (!options.method || options.method === 'GET') collect(result);
     const ids = [...pendingAnime.keys()];
     for (let start = 0; start < ids.length; start += 100) {
       const scores = await api.request<Wire>('/anime/statistics', {

@@ -59,7 +59,6 @@ function DetalleAnime() {
   const { friendIds, getActivity, updateActivity } = useAppState();
   const activity = getActivity(id);
   const detail = useQuery(`/anime/${id}`);
-  const extras = usePage(`/anime/${id}/extras`, { page: 1 }, 'characters');
   const reviewPage = usePage('/publications', { animeId: id, kind: 'review' });
   const statistics = detail.data?.anime?.statistics;
   const ratingVotes = statistics?.ratingUserCount ?? 0;
@@ -87,7 +86,6 @@ function DetalleAnime() {
           onPress={() => router.replace('/explorar')}
         />
         <QueryFooter query={reviewPage} />
-        <QueryFooter query={extras} />
       </Screen>
     );
   const friendReviews = reviews.filter(
@@ -98,12 +96,6 @@ function DetalleAnime() {
     (row: Wire) => row.percentage,
   ) ?? [0, 0, 0, 0, 0];
   const rating = item.rating;
-  const cast: { actor: string; character: string }[] = extras.items.flatMap((row: Wire) =>
-    (row.voiceActors ?? []).map((actor: Wire) => ({
-      actor: actor.name,
-      character: row.character.name,
-    })),
-  );
   const synopsis = item.synopsis.trim();
   const synopsisIsLong = synopsis.length > 300;
   const synopsisExpanded = expandedSynopsisId === id;

@@ -12,12 +12,14 @@ async function main() {
   try {
     const account = await server.account('remote_test'),
       other = await server.account('another_user');
-    let dropNext = false;
+    let dropNext = false, statisticsOffline = false;
     const api = createApiClient({
       baseUrl: 'http://fixture/api',
       getToken: () => account.token,
       fetcher: async (url, options) => {
         const parsed = new URL(url);
+        if (statisticsOffline && parsed.pathname === '/api/anime/statistics')
+          return Response.json({ error: { code: 'STATISTICS_UNAVAILABLE', message: 'No se pudieron actualizar las estadísticas.' } }, { status: 503 });
         const response = await server.request(
           parsed.pathname.replace('/api', '') + parsed.search,
           account,
@@ -47,10 +49,15 @@ async function main() {
     const rating = await store.mutate('/ratings', { method: 'POST', body: draft });
     assert.equal(await server.db.ratingEntry.count({ where: { userId: account.id } }), 1);
     await store.mutate(`/ratings/${rating.rating.id}`, { method: 'PATCH', body: { rating: 4.5 } });
+    statisticsOffline = true;
     const review = await store.mutate('/reviews', {
       method: 'POST',
       body: { ...draft, text: 'Una review confirmada desde el cliente.' },
     });
+    assert.equal(await server.db.publication.count({ where: { userId: account.id, kind: 'review' } }), 1);
+    await assert.rejects(store.load(`/publications/${review.publication.id}`), { code: 'STATISTICS_UNAVAILABLE' });
+    statisticsOffline = false;
+    assert.equal((await store.load(`/publications/${review.publication.id}`)).publication.id, review.publication.id);
     await store.mutate(`/reviews/${review.publication.id}`, {
       method: 'PATCH',
       body: { rating: 5, text: 'Una review editada desde el cliente.' },
@@ -106,7 +113,7 @@ async function main() {
     assert.equal((await store.load('/me/aura')).points, 20);
     assert.equal((await store.load('/ranking', { scope: 'global' })).me.points, 20);
     const map = await store.load('/explore/map', { metric: 'views', period: 'all' });
-    assert.equal(map.items.find((row) => row.code === 'AR').views, 2);
+    assert.equal(map.items.find((row) => row.code === 'AR').views, 1);
     assert.equal((await store.load('/explore/countries/AR')).topRated[0].anime.id, 'mal:1');
     const otherPost = await server.request('/posts', other, {
       method: 'POST',

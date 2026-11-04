@@ -1,23 +1,32 @@
-# Próximos bloques de Ani-Ren
+# Pendientes y decisiones de Ani-Ren
 
-## Prioridades y aclaraciones del usuario (26/10/2026)
+Consolidado el 4/11/2026. Funcionamiento implementado: [mapa de flujos](MAPA_FLUJOS_APP.md). Este archivo conserva decisiones y pendientes; no duplica contratos ni resultados históricos de pruebas.
 
-Este acuerdo actualiza el orden anterior: priorizar auditoría e integración social antes de personalización.
-Auditoría y bloque de feeds/conversaciones completados: ver AUDITORIA_SOCIAL.md y ../ani-ren-backend/docs/REGLAS_SOCIALES.md. Descubrir temporal conectado, likes sin reinicio de feed, respuestas desplegables, borrado y navegación directa de reviews implementados. Próximo bloque: crear datos accesibles de prueba; mapa/tops, imágenes y compartir siguen pendientes.
-- Para ti conserva personalización y excluye publicaciones propias y de cuentas seguidas. Descubrir busca novedades fuera del gusto personal, incluyendo animes con aumentos recientes de valoraciones positivas. Revisar reglas actuales antes de ajustar cálculos.
-- Adelantar una base pequeña, reproducible, con cuentas ficticias accesibles mediante credenciales, actividad coherente, seguimientos, países y fechas variados. Ampliarla después; no borrar datos personales.
-- Mapa: el porcentaje solicitado es la participación de cada país en el total mundial del anime elegido (ejemplo: Japón 60 %, Estados Unidos 10 %), no penetración dentro de cada país. Proponer escala continua de violeta y mostrar cantidad y porcentaje. Falta definir la métrica exacta (vistos/reviews) sin doble conteo.
-- Imagen opcional solo en posteos, no en reviews. Al borrar un posteo debe eliminarse también su imagen almacenada; contemplar reemplazos y cargas abandonadas.
-- Explorar: revisar filtros y paginación en backend. Aprobadas sugerencias al escribir, hasta cinco resultados con acceso directo a la ficha y opción de ver todos.
-- Noticias editoriales y reviews profesionales quedan como extra para después.
-- Evitar confirmaciones de éxito que exijan otro toque tras publicar/guardar. Mostrar el resultado mediante navegación o actualización de pantalla; conservar errores accionables y confirmaciones necesarias para acciones destructivas.
-- Revisar el patrón de clase PanResponder + setState por movimiento; para futuros gestos continuos usar Gesture Handler/Reanimated según corresponda. Inspección del código propio actual: no se encontraron PanResponder ni manejadores de movimiento equivalentes; Reanimated figura como dependencia, sin uso directo encontrado.
+## Trabajo actual
 
-## Orden anterior (referencia; sujeto a las prioridades anteriores)
+Analizar cada flujo desde su acción en pantalla hasta la respuesta y su presentación. Los hallazgos técnicos están en la sección 10 del mapa. Se retiraron la petición frontend de reparto y los campos de personajes/voces de la consulta a AniList, conservando identidad/enlaces usados para streaming y sinopsis. No requiere migrar SQLite.
 
-1. En curso: ubicación al abrir la ficha y disponibilidad regional. Elegir país si no hay permiso; no registrar vistos al consultar. Proveedor regional: TMDB, credencial configurada y consulta real verificada. AniList como respaldo sin prometer disponibilidad local. Pendiente prueba de ubicación en teléfono.
-2. Castellano: implementadas sinopsis TMDB para series/películas con identidad confirmada y géneros en español, incluyendo datos ya guardados. Trigun (1998) verificado con API real. Fuente original con aviso cuando falte traducción; OVA/ONA y correspondencias ambiguas permanecen sin traducción automática. Revisar cobertura del catálogo en la prueba final.
-3. Perfil/personalización: avatar de cámara/galería, desbloqueo y equipamiento de decoradores, insignias. **Antes de implementar: recordar y revisar con el usuario puntos de misiones y umbrales de rangos; cinco animes permitieron subir demasiado rápido.** No cambiar valores sin acordarlos.
-4. Compartir publicaciones, reviews, listas y fichas de anime. Definir presentación/enlaces e investigar una fuente o API de noticias de anime en castellano.
-5. Base de demostración reproducible y separada de datos personales: usuarios ficticios, reviews, ratings, posts, comentarios, likes, seguimientos y listas coherentes; distintos países y fechas; Aura calculada por las reglas reales.
-6. Pruebas en teléfono, permisos denegados/ubicación apagada, reintentos, revisión visual y entrega.
+## Acuerdos que hay que preservar
+
+- Mantener el diseño visual existente. Reglas y proveedores externos en backend; el frontend consume nuestra API.
+- Para ti excluye publicaciones propias y de seguidos. Descubrir usa relevancia temporal de la comunidad, sin afinidad de géneros; excluye vistos. Reglas detalladas en [REGLAS_SOCIALES](../ani-ren-backend/docs/REGLAS_SOCIALES.md).
+- Recompensas de Aura automáticas y únicas. Antes de implementar personalización o cambiar el balance, revisar con el usuario puntos/umbrales: señaló que cinco animes permitían subir demasiado rápido. No inventar valores nuevos.
+- Mapa/tops ya usan una contribución vigente por usuario/anime, con país y fecha del voto vigente. Sin país queda separado, sin heredar ubicaciones históricas. Queda pendiente el porcentaje de participación sobre el total mundial del anime elegido: la intensidad/popularidad aún normaliza contra el país máximo.
+- Consultar una ficha o elegir país para streaming no crea un visto ni cambia el país de valoraciones previas. No enviar coordenadas a nuestra API.
+- Si se agrega imagen, será opcional en posteos, no en reviews; borrar/reemplazar debe limpiar archivos y contemplar cargas abandonadas.
+- Sugerencias al escribir: hasta cinco resultados con acceso directo a ficha y opción de ver todos; verificar implementación antes de dar por terminado.
+- Evitar confirmaciones de éxito que exijan otro toque después de guardar/publicar. Mantener errores accionables y confirmaciones de acciones destructivas.
+
+## Pendientes de producto y verificación
+
+- Completar el porcentaje mundial del mapa. La deduplicación por usuario/anime ya está implementada; conservar el historial de reviews y valoraciones.
+- Revisar guardado parcial de perfil/favoritos, descrito en el mapa. El falso fallo de guardado por estadísticas posteriores ya se corrigió: las mutaciones confirmadas no dependen de esa consulta auxiliar.
+- Probar en teléfono permisos, ubicación apagada, cambio manual de país, pérdida de red, reintentos, múltiples cuentas y cobertura de sinopsis castellana. OVA/ONA o coincidencias ambiguas pueden conservar texto original.
+- Cámara/galería para avatar, subida binaria, desbloqueo y equipamiento de decoradores: aún pendientes. El catálogo de avatares sí existe.
+- Compartir publicaciones, listas y fichas: definir enlaces y presentación. Noticias editoriales y reviews profesionales quedan para después.
+- Ya existen scripts seed:demo, seed:world, seed:popular y seed:social. Revisar si cubren una base pequeña accesible de prueba antes de agregar otra; no afirmar que no hay datos de demostración. Conservar cuentas personales y evitar resetear la base.
+- Casos de prueba necesarios: más de una página de feed/comentarios, gustos diferentes, seguidores y no seguidos, valoraciones repetidas, cambio de país, ausencia de país, actividad reciente frente a histórica y una cuenta sin actividad.
+
+## Fuera de este bloque
+
+No se agregan reconocimiento de anime, noticias, nuevos gestos ni servicios pagos por esta revisión. Para futuros gestos continuos se había señalado Gesture Handler/Reanimated; no agregar manejadores por movimiento sin revisar su costo. No modificar secretos ni trasladar credenciales de proveedores al frontend.
