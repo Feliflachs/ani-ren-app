@@ -1,12 +1,12 @@
 import { useQuery } from '../../../src/context/RemoteContext';
 import { useAnimeSearch, QueryFooter } from '../../../src/remote-ui';
-import { adaptCountry, metricCode } from '../../../src/map-data';
+import { adaptCountry, countryRatingLabel, metricCode } from '../../../src/map-data';
 import { adaptAnime } from '../../../src/api/remote';
 import { countryTop as selectCountryTop } from '../../../src/api/country-top';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   Action,
   AnimeCard,
@@ -74,13 +74,27 @@ export default function MapScreen() {
     }),
     reviewCount: row.reviews as number,
   }));
-  const valueLabel =
-    metric === 'reviews' ? 'reviews' : metric === 'popularidad' ? 'popularidad / 100' : 'vistos';
+  const valueLabel = metric === 'reviews' ? 'reviews' : metric === 'anime' ? 'usuarios' : 'vistos';
+  const leadingAnime = countryTop[0];
   if (!selectedCountry)
     return (
       <Screen title="Mapa anime mundial" back>
+        <Chips
+          options={Object.values(mapMetrics)}
+          value={mapMetrics[metric]}
+          onChange={(label) => setMetric(getMapMetric(label))}
+          variant="underline"
+        />
         <QueryFooter query={map} />
-        <SearchBar value={animeQuery} onChangeText={setAnimeQuery} />
+        <Text style={styles.body}>
+          Elegí un anime para comparar usuarios y valoración promedio por país.
+        </Text>
+        <SearchBar
+          value={animeQuery}
+          onChangeText={setAnimeQuery}
+          placeholder="Escribí el nombre del anime"
+        />
+        <QueryFooter query={search} />
         {animeMatches.map((item) => (
           <Action
             key={item.id}
@@ -181,11 +195,54 @@ export default function MapScreen() {
         <Text style={styles.countryTitle}>
           {selectedCountry.flag} {selectedCountry.name}
         </Text>
-        <Text style={styles.metricTitle}>
-          {metricValue(selectedCountry).toLocaleString('es-AR')}{' '}
-          <Text style={styles.body}>{valueLabel}</Text>
-        </Text>
-        <Text style={styles.body}>{metric === 'anime' ? searchedTitle : mapMetrics[metric]}</Text>
+        {metric === 'vistos' ? (
+          <>
+            <Text style={styles.body}>Anime más visto en {selectedCountry.name}</Text>
+            <QueryFooter query={detail} />
+            {!detail.loading &&
+              !detail.error &&
+              (leadingAnime ? (
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={`Ver ${leadingAnime.title}`}
+                  style={styles.leadingAnime}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/explorar/anime/[id]',
+                      params: { id: leadingAnime.id },
+                    })
+                  }
+                >
+                  <Image source={leadingAnime.image} style={styles.leadingCover} />
+                  <View style={{ flex: 1, gap: 6 }}>
+                    <Text style={styles.leadingTitle}>{leadingAnime.title}</Text>
+                    <Text style={styles.body}>
+                      {leadingAnime.watched.toLocaleString('es-AR')} usuarios lo vieron en este país
+                    </Text>
+                    <Text style={styles.meta}>Cada usuario cuenta una vez para este anime.</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={theme.colors.primarySoft} />
+                </Pressable>
+              ) : (
+                <Text style={styles.body}>
+                  Todavía no hay actividad para destacar un anime en este país.
+                </Text>
+              ))}
+          </>
+        ) : (
+          <>
+            <Text style={styles.metricTitle}>
+              {metricValue(selectedCountry).toLocaleString('es-AR')}{' '}
+              <Text style={styles.body}>{valueLabel}</Text>
+            </Text>
+            <Text style={styles.body}>
+              {metric === 'anime' ? searchedTitle : mapMetrics[metric]}
+            </Text>
+          </>
+        )}
+        {metric === 'anime' && (
+          <Text style={styles.metricTitle}>{countryRatingLabel(selectedCountry)}</Text>
+        )}
         <Action
           label="Explorar este país"
           primary
@@ -227,9 +284,7 @@ export default function MapScreen() {
                 <Text style={styles.meta}>
                   {metric === 'reviews'
                     ? `${item.reviewCount} reviews`
-                    : metric === 'popularidad'
-                      ? `Popularidad: ${item.popularity}/100`
-                      : `${item.watched} vistos`}
+                    : `${item.watched} usuarios`}
                 </Text>
               </View>
             ))}
@@ -245,12 +300,18 @@ export default function MapScreen() {
           <Text style={styles.countryName}>
             {country.flag} {country.name}
           </Text>
-          <Text style={styles.count}>{metricValue(country).toLocaleString('es-AR')}</Text>
+          <View style={{ alignItems: 'flex-end', gap: 4 }}>
+            <Text style={styles.count}>
+              {metricValue(country).toLocaleString('es-AR')}
+              {metric === 'anime' ? ' usuarios' : ''}
+            </Text>
+            {metric === 'anime' && <Text style={styles.count}>{countryRatingLabel(country)}</Text>}
+          </View>
         </View>
       ))}
       <Text style={styles.meta}>
-        Actividad registrada en Ani-Ren. La popularidad compara las visualizaciones registradas; no
-        representa estadísticas de toda la población.
+        Actividad registrada en Ani-Ren. Para cada anime contamos una valoración vigente por
+        usuario; no representa estadísticas de toda la población.
       </Text>
       <QueryFooter query={map} />
     </Screen>
@@ -258,6 +319,9 @@ export default function MapScreen() {
 }
 
 const styles = StyleSheet.create({
+  leadingAnime: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
+  leadingCover: { width: 64, height: 90, borderRadius: 7 },
+  leadingTitle: { color: theme.colors.text, fontSize: 16, fontWeight: '600' },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   noticeText: { color: theme.colors.primarySoft, fontSize: 11 },
   mapCard: {

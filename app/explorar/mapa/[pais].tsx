@@ -1,6 +1,6 @@
 import { useQuery, usePage } from '../../../src/context/RemoteContext';
 import { QueryFooter } from '../../../src/remote-ui';
-import { adaptCountry } from '../../../src/map-data';
+import { adaptCountry, countryRatingLabel } from '../../../src/map-data';
 import { adaptAnime, adaptPublication } from '../../../src/api/remote';
 import { countryTop } from '../../../src/api/country-top';
 import { usePublications } from '../../../src/context/PublicationsContext';
@@ -133,8 +133,9 @@ export default function CountryScreen() {
                     {animeViews(country).toLocaleString('es-AR')}
                   </Text>
                   <Text style={styles.body}>
-                    Vistos de {selectedAnime.title} en {country.name}
+                    Usuarios que vieron {selectedAnime.title} en {country.name}
                   </Text>
+                  <Text style={styles.mainNumber}>{countryRatingLabel(country)}</Text>
                   <Action
                     label="Ver ficha del anime"
                     onPress={() =>
@@ -152,7 +153,10 @@ export default function CountryScreen() {
                       <Text style={styles.body}>
                         {item.flag} {item.name}
                       </Text>
-                      <Text style={styles.value}>{animeViews(item).toLocaleString('es-AR')}</Text>
+                      <Text style={styles.value}>
+                        {animeViews(item).toLocaleString('es-AR')} usuarios ·{' '}
+                        {countryRatingLabel(item)}
+                      </Text>
                     </View>
                     <Progress value={animeViews(item)} total={maxViews} />
                   </View>
@@ -166,14 +170,6 @@ export default function CountryScreen() {
                 onPress={returnToMap}
               />
             ))}
-          {metric === 'popularidad' && (
-            <View style={styles.metricCard}>
-              <Text style={styles.mainNumber}>{getCountryMetric(country, 'popularidad')}/100</Text>
-              <Text style={styles.body}>
-                Popularidad relativa a las visualizaciones registradas en Ani-Ren por país.
-              </Text>
-            </View>
-          )}
           {metric !== 'anime' && (
             <>
               <Section title={`Top 5 · ${country.name}`} />
@@ -195,9 +191,6 @@ export default function CountryScreen() {
                     <AnimeCard item={item} rank={index + 1} unframed />
                     {metric === 'reviews' && (
                       <Text style={styles.meta}>{item.reviewCount} reviews</Text>
-                    )}
-                    {metric === 'popularidad' && (
-                      <Text style={styles.meta}>Popularidad: {item.popularity}/100</Text>
                     )}
                     {metric === 'vistos' && (
                       <Text style={styles.meta}>{item.watched.toLocaleString('es-AR')} vistos</Text>

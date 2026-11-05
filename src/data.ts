@@ -64,6 +64,7 @@ export type Country = {
   value?: number;
   intensity?: number;
   popularity?: number;
+  averageRating?: number | null;
 };
 
 export const anime: Anime[] = [];
@@ -81,7 +82,6 @@ export const getParam = (value: string | string[] | undefined) =>
 export const mapMetrics = {
   reviews: 'Cantidad de reviews',
   vistos: 'Anime más visto',
-  popularidad: 'Anime más popular',
   anime: 'Vistos de un anime',
 };
 export type MapMetric = keyof typeof mapMetrics;
@@ -94,9 +94,7 @@ export const getCountryMetric = (country: Country, metric: MapMetric, _animeId?:
     ? country.reviews
     : metric === 'vistos'
       ? country.watched
-      : metric === 'popularidad'
-        ? (country.popularity ?? 0)
-        : (country.value ?? 0);
+      : (country.value ?? 0);
 export const getCountryTop = (country: Country, _metric: MapMetric) =>
   country.top.map(findAnime).filter((item): item is Anime => !!item);
 // Compatibility presentation only; rank selection comes from the server, never watched counts.

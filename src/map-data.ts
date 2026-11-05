@@ -41,7 +41,12 @@ export function adaptCountry(row: Wire): Country {
     value: row.value ?? 0,
     intensity: row.intensity ?? 0,
     popularity: row.popularity ?? 0,
+    averageRating: row.averageRating ?? null,
   };
 }
-export const metricCode = (metric: string) =>
-  metric === 'vistos' ? 'views' : metric === 'popularidad' ? 'popularity' : metric;
+export const metricCode = (metric: string) => (metric === 'vistos' ? 'views' : metric);
+
+export const countryRatingLabel = (country: Country) =>
+  country.averageRating == null
+    ? 'Sin valoraciones'
+    : `★ ${country.averageRating.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}/5`;

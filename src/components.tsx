@@ -732,7 +732,11 @@ export function PublicationCard({
   const author = findUser(review.userId);
   const item = findAnime(review.animeId);
   const liked = user ? getLikedIds(user.id).includes(review.id) : false;
-  useQuery(user && user.id !== review.userId ? `/users/${review.userId}` : undefined);
+  useQuery(
+    user && user.id !== review.userId && author?.isFollowing === undefined
+      ? `/users/${review.userId}`
+      : undefined,
+  );
   const following = user ? getFollowingIds(user.id).includes(review.userId) : false;
   const openReview = () =>
     router.push({ pathname: '/inicio/review/[id]', params: { id: review.id } });
