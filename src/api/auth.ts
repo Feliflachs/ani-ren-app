@@ -10,7 +10,7 @@ export type SessionUser = {
   createdAt: string;
 };
 
-export type LoginResponse = { user: SessionUser; token: string; expiresAt: string };
+type LoginResponse = { user: SessionUser; token: string; expiresAt: string };
 
 export function createAuthApi(client: ApiClient) {
   return {

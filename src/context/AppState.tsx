@@ -3,7 +3,8 @@ import { useRemote } from './RemoteContext';
 import { usePublications } from './PublicationsContext';
 import { useSocial } from './SocialContext';
 import { users } from '../data';
-export type AnimeActivity = {
+import { toDisplayDate } from '../api/remote';
+type AnimeActivity = {
   watched: boolean;
   liked: boolean;
   watchlist: boolean;
@@ -72,7 +73,7 @@ export function useAppState() {
       liked: data?.favoritePosition != null || collection.likedIds.includes(id),
       watchlist: data?.watchlist ?? collection.watchlistIds.includes(id),
       rating: current?.rating,
-      date: current?.watchedOn?.split('-').reverse().join('/'),
+      date: toDisplayDate(current?.watchedOn),
       spoiler: false,
       listIds: data?.listIds ?? [],
     };

@@ -1,11 +1,11 @@
 import { useRemote } from './RemoteContext';
 import { reviews } from '../data';
+import { toApiDate } from '../api/remote';
 import type { Review } from '../publications';
-export type PostDraft = { text: string; spoiler: boolean; animeIds: string[] };
-export type ReviewDraft = Pick<
-  Review,
-  'animeId' | 'rating' | 'title' | 'text' | 'spoiler' | 'date'
-> & { countryCode?: string | null };
+type PostDraft = { text: string; spoiler: boolean; animeIds: string[] };
+type ReviewDraft = Pick<Review, 'animeId' | 'rating' | 'title' | 'text' | 'spoiler' | 'date'> & {
+  countryCode?: string | null;
+};
 export function usePublications() {
   const store = useRemote();
   async function saveReview(draft: ReviewDraft, id?: string) {
@@ -13,7 +13,7 @@ export function usePublications() {
     if (rating === undefined) throw new Error('Elegí una puntuación.');
     const body = {
       rating,
-      watchedOn: date ? date.split('/').reverse().join('-') : null,
+      watchedOn: toApiDate(date),
       ...(text.trim() ? { title: title ?? null, text, spoiler } : {}),
     };
     const result = await store.mutate(

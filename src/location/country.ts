@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { Platform } from 'react-native';
 
-export type CountryResult = { code: string | null; message: string };
+type CountryResult = { code: string | null; message: string };
 let cached: { code: string; expires: number } | undefined;
 let pending: Promise<CountryResult> | undefined;
 let asked = false;

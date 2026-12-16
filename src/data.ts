@@ -1,5 +1,4 @@
 import type { ImageSourcePropType } from 'react-native';
-export type { Review } from './publications';
 
 // Datos compartidos porque los mismos animes, autores y listas aparecen en varias pantallas.
 export type Anime = {
@@ -73,10 +72,8 @@ export const lists: AnimeList[] = [];
 export const reviews: import('./publications').Publication[] = [];
 export const genres: string[] = [];
 export const seasons: string[] = [];
-export const countries: Country[] = [];
 export const ranks = ['Novato', 'Aprendiz', 'Experto', 'Maestro', 'Leyenda'];
 export const findAnime = (id: string | undefined) => anime.find((item) => item.id === id);
-export const findUser = (id: string | undefined) => users.find((item) => item.id === id);
 export const getParam = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 export const mapMetrics = {
@@ -96,5 +93,5 @@ export const getCountryMetric = (country: Country, metric: MapMetric, _animeId?:
       ? country.watched
       : (country.value ?? 0);
 export function resetEntities() {
-  for (const array of [anime, users, lists, reviews, genres, seasons, countries]) array.splice(0);
+  for (const array of [anime, users, lists, reviews, genres, seasons]) array.splice(0);
 }

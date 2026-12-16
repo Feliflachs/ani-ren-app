@@ -638,7 +638,7 @@ export function SocialAction({
 }
 
 // Publicaciones y reviews: una tarjeta compartida; el feed agrega acciones y la ficha del anime.
-export function SpoilerCover({ onReveal }: { onReveal: () => void }) {
+function SpoilerCover({ onReveal }: { onReveal: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"

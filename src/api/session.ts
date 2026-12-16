@@ -1,7 +1,7 @@
 import { createAuthApi, type SessionUser } from './auth';
 import { ApiError, type ApiClient } from './client';
 
-export type Profile = SessionUser & {
+type Profile = SessionUser & {
   statistics: {
     watched: number;
     watchlist: number;

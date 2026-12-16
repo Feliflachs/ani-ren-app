@@ -25,8 +25,11 @@ const seasonNames: Record<string, string> = {
   fall: 'Otoño',
   winter: 'Invierno',
 };
-export const seasonLabel = (season: string, year: number) =>
-  `${seasonNames[season] ?? season} ${year}`;
+// La API guarda fechas como año-mes-día y la app las muestra como día/mes/año.
+export const toDisplayDate = (date?: string | null) => date?.split('-').reverse().join('/');
+export const toApiDate = (date?: string) => (date ? date.split('/').reverse().join('-') : null);
+
+const seasonLabel = (season: string, year: number) => `${seasonNames[season] ?? season} ${year}`;
 export const genreIds = new Map<string, string>();
 const put = <T extends { id: string }>(items: T[], item: T) => {
   const index = items.findIndex((value) => value.id === item.id);
@@ -114,7 +117,7 @@ export function adaptPublication(row: Wire): Publication {
         kind: 'review',
         animeId: row.animeId,
         rating: row.rating ?? undefined,
-        date: row.watchedOn?.split('-').reverse().join('/'),
+        date: toDisplayDate(row.watchedOn),
       }
     : { ...common, kind: 'post', animeIds: row.animeIds };
 }
