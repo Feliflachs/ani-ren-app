@@ -97,12 +97,6 @@ export const getCountryMetric = (country: Country, metric: MapMetric, _animeId?:
       : (country.value ?? 0);
 export const getCountryTop = (country: Country, _metric: MapMetric) =>
   country.top.map(findAnime).filter((item): item is Anime => !!item);
-// Compatibility presentation only; rank selection comes from the server, never watched counts.
-export const getRankProgress = (_value: number) => ({
-  rank: 'Novato',
-  nextRank: undefined as string | undefined,
-  total: 0,
-});
 export function resetEntities() {
   for (const array of [anime, users, lists, reviews, genres, seasons, countries]) array.splice(0);
 }

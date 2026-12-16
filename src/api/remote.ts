@@ -316,6 +316,10 @@ export function createRemoteStore(api: ApiClient) {
         const index = reviews.findIndex((row) => row.id === result.deletedPublicationId);
         if (index >= 0) reviews.splice(index, 1);
       }
+      // Writes also affect derived reads (activity, profiles, Aura and feeds).
+      // Keep full invalidation until those dependencies are tracked explicitly.
+      // Likes update the entity above; clearing query responses prevents old
+      // detail/page payloads from restoring their previous counts on later loads.
       cache.clear();
       revision++;
       if (!likeOnly) feedRevision++;

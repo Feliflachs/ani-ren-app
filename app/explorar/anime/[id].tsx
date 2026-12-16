@@ -1,5 +1,4 @@
 import { useViewingCountry, viewingCountries } from '../../../src/location/useViewingCountry';
-import { SvgUri } from 'react-native-svg';
 import { useQuery, usePage } from '../../../src/context/RemoteContext';
 import { QueryFooter, withResources } from '../../../src/remote-ui';
 import { adaptPublication, type Wire } from '../../../src/api/remote';

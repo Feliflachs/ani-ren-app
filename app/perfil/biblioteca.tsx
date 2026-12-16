@@ -103,7 +103,7 @@ export default function BibliotecaScreen() {
         <View style={styles.grid}>
           {results.map((item) => (
             <View key={item.id} style={styles.item}>
-              <AnimeCard item={item} width={Math.min(180, (width - 44) / 2)} />
+              <AnimeCard item={item} width={(width - 44) / 2} />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Quitar ${item.title} de ${tab}`}
@@ -135,7 +135,7 @@ export default function BibliotecaScreen() {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   item: { gap: 3 },
   remove: { paddingVertical: 8 },
   meta: { color: theme.colors.textSecondary, fontSize: 12, lineHeight: 18 },

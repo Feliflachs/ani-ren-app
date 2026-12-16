@@ -7,13 +7,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet, View, Text, Button } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppStateProvider } from '../src/context/AppState';
 import { SessionProvider, useSession } from '../src/context/SessionContext';
 import { theme } from '../src/theme';
-import { ProfilesProvider } from '../src/context/ProfilesContext';
-import { SocialProvider } from '../src/context/SocialContext';
-import { PublicationsProvider, usePublications } from '../src/context/PublicationsContext';
-import { ListsProvider } from '../src/context/ListsContext';
+import { usePublications } from '../src/context/PublicationsContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -22,17 +18,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <SessionProvider>
         <RemoteProvider>
-          <ProfilesProvider>
-            <SocialProvider>
-              <PublicationsProvider>
-                <ListsProvider>
-                  <AppStateProvider>
-                    <SessionNavigation />
-                  </AppStateProvider>
-                </ListsProvider>
-              </PublicationsProvider>
-            </SocialProvider>
-          </ProfilesProvider>
+          <SessionNavigation />
         </RemoteProvider>
       </SessionProvider>
     </SafeAreaProvider>

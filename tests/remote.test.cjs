@@ -7,6 +7,99 @@ function deferred() {
   return { promise: new Promise((r) => (resolve = r)), resolve: (v) => resolve(v) };
 }
 
+for (const scenario of [
+  {
+    name: 'library changes refresh activity, profile totals and Aura',
+    route: '/me/library/mal:1', method: 'PATCH', body: { watched: true },
+    reads: ['/me/anime/mal:1/activity', '/users/a', '/users/a/library', '/me/aura', '/ranking'],
+  },
+  {
+    name: 'favorites changes refresh activity, profile favorites and recommendations',
+    route: '/me/favorites', method: 'PUT', body: { animeIds: ['mal:1'] },
+    reads: ['/me/anime/mal:1/activity', '/users/a', '/me/favorites', '/feed', '/discover'],
+  },
+  {
+    name: 'list changes refresh anime membership as well as list pages',
+    route: '/lists/one', method: 'PATCH', body: { animeIds: ['mal:1'] },
+    reads: ['/me/anime/mal:1/activity', '/lists', '/lists/one'],
+  },
+  {
+    name: 'follow changes refresh previously cached feed and discovery pages',
+    route: '/me/following/b', method: 'PUT',
+    reads: ['/users/a', '/users/b', '/feed', '/discover', '/ranking'],
+  },
+]) {
+  test(scenario.name, async () => {
+    let serverVersion = 0;
+    const store = createRemoteStore({
+      request: async (_route, options) => {
+        if (options.method) { serverVersion++; return { ok: true }; }
+        return { serverVersion };
+      },
+    });
+    store.activate();
+    for (const route of scenario.reads) {
+      assert.equal((await store.load(route)).serverVersion, 0);
+    }
+    await store.mutate(scenario.route, {
+      method: scenario.method, body: scenario.body,
+    });
+    for (const route of scenario.reads) {
+      assert.equal((await store.load(route)).serverVersion, 1, route);
+    }
+  });
+}
+
+test('likes do not reset feed pagination and later detail loads cannot restore old counts', async () => {
+  const publication = {
+    id: '42', kind: 'post', userId: 'a',
+    author: { id: 'a', name: 'A', handle: 'a' },
+    createdAt: new Date().toISOString(), text: 'Post', animeIds: [],
+    likeCount: 0, likedByMe: false,
+  };
+  const store = createRemoteStore({
+    request: async (route, options) => {
+      if (options.method) {
+        publication.likedByMe = options.method === 'PUT';
+        publication.likeCount = publication.likedByMe ? 1 : 0;
+        return { publicationId: '42', likedByMe: publication.likedByMe, likeCount: publication.likeCount };
+      }
+      return route === '/feed'
+        ? { items: [{ ...publication }], nextCursor: 'next' }
+        : { publication: { ...publication } };
+    },
+  });
+  store.activate();
+  await store.load('/publications/42');
+  await store.load('/feed');
+  const revision = store.pageRevision('/feed');
+  for (const method of ['PUT', 'DELETE']) {
+    await store.mutate('/publications/42/like', { method });
+    const expected = method === 'PUT' ? 1 : 0;
+    assert.equal(store.pageRevision('/feed'), revision);
+    assert.equal(store.rawPublications.get('42').likeCount, expected);
+    assert.equal((await store.load('/publications/42')).publication.likeCount, expected);
+    assert.equal((await store.load('/feed')).items[0].likeCount, expected);
+  }
+});
+
+test('failed writes retain cached reads and their revision', async () => {
+  let reads = 0;
+  const store = createRemoteStore({
+    request: async (_route, options) => {
+      if (options.method) throw new Error('Write failed');
+      return { reads: ++reads };
+    },
+  });
+  store.activate();
+  const before = await store.load('/users/a');
+  const revision = store.revision;
+  await assert.rejects(store.mutate('/me/favorites', { method: 'PUT' }), /Write failed/);
+  assert.equal(store.revision, revision);
+  assert.equal(await store.load('/users/a'), before);
+  assert.equal(reads, 1);
+});
+
 test('liking updates the entity without resetting feed pages; deletion removes the cached publication', async () => {
   const publication = {
     id: '42',

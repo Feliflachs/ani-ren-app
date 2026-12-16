@@ -83,6 +83,7 @@ async function main() {
     const detail = await store.load(`/publications/${post.publication.id}`);
     assert.equal(detail.publication.likeCount, 1);
     assert.equal(detail.publication.commentCount, 1);
+    assert.deepEqual((await store.load('/me/anime/mal:1/activity')).listIds, []);
     const list = await store.mutate('/lists', {
       method: 'POST',
       body: {
@@ -92,6 +93,7 @@ async function main() {
         animeIds: ['mal:1', 'mal:4'],
       },
     });
+    assert.deepEqual((await store.load('/me/anime/mal:1/activity')).listIds, [list.list.id]);
     await store.mutate(`/lists/${list.list.id}`, {
       method: 'PATCH',
       body: { animeIds: ['mal:4', 'mal:1'] },
@@ -101,8 +103,16 @@ async function main() {
       'mal:4',
       'mal:1',
     ]);
+    assert.equal((await store.load('/me/anime/mal:1/activity')).favoritePosition, null);
+    assert.deepEqual((await store.load(`/users/${account.id}`)).user.favorites, []);
     await store.mutate('/me/favorites', { method: 'PUT', body: { animeIds: ['mal:1'] } });
+    assert.equal((await store.load('/me/anime/mal:1/activity')).favoritePosition, 0);
+    assert.equal((await store.load(`/users/${account.id}`)).user.favorites[0].anime.id, 'mal:1');
+    assert.equal((await store.load('/me/anime/mal:4/activity')).watchlist, false);
+    assert.equal((await store.load(`/users/${account.id}`)).user.statistics.watchlist, 0);
     await store.mutate('/me/library/mal:4', { method: 'PATCH', body: { watchlist: true } });
+    assert.equal((await store.load('/me/anime/mal:4/activity')).watchlist, true);
+    assert.equal((await store.load(`/users/${account.id}`)).user.statistics.watchlist, 1);
     assert.equal(
       (await store.load(`/users/${account.id}/library`, { collection: 'watchlist' })).items[0].anime
         .id,
