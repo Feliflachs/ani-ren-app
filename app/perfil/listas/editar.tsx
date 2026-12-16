@@ -68,10 +68,8 @@ function EditarListaScreen() {
     setSaving(true);
     setSaveError('');
     try {
-      // El contexto valida el autor; por ahora guarda en memoria.
       setSavedId(
         await saveList(
-          currentUser.id,
           { title: title.trim(), description: description.trim(), ordered, animeIds },
           savedId,
         ),

@@ -129,7 +129,7 @@ function ReviewScreen() {
   const params = useLocalSearchParams();
   const review = publications.find((item) => item.id === getParam(params.id));
   const reviewId = getParam(params.id) ?? '';
-  const liked = getLikedIds(currentUser.id).includes(reviewId);
+  const liked = getLikedIds().includes(reviewId);
   const [revealed, setRevealed] = useState(false);
   const [draft, setDraft] = useState('');
   const commentInput = useRef<ComponentRef<typeof TextInput>>(null);
@@ -159,7 +159,7 @@ function ReviewScreen() {
   const item = findAnime(review.animeId);
   const hidden = review.spoiler && !revealed;
   const toggleLike = () => {
-    toggleReviewLike(currentUser.id, reviewId);
+    toggleReviewLike(reviewId);
   };
   const addComment = async () => {
     if (sending) return;
@@ -167,7 +167,7 @@ function ReviewScreen() {
     if (!text) return;
     setSending(true);
     try {
-      await saveComment(currentUser.id, reviewId, text, replyTo?.id);
+      await saveComment(reviewId, text, replyTo?.id);
     } catch (e) {
       store.report(e);
       return;

@@ -1,10 +1,6 @@
-import { Fragment, type ReactNode } from 'react';
 import { useRemote } from './RemoteContext';
 import { useSession } from './SessionContext';
 import { users } from '../data';
-export function ProfilesProvider({ children }: { children: ReactNode }) {
-  return <Fragment>{children}</Fragment>;
-}
 export function useProfiles() {
   const store = useRemote();
   const { user, updateProfile } = useSession();

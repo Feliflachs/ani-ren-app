@@ -6,7 +6,7 @@ let cached: { code: string; expires: number } | undefined;
 let pending: Promise<CountryResult> | undefined;
 let asked = false;
 
-// Only the country leaves this helper. Coordinates are neither persisted nor sent to our API.
+// De acá solo sale el país: las coordenadas no se guardan ni se mandan a la API.
 export async function detectCountry(force = false): Promise<CountryResult> {
   if (Platform.OS === 'web')
     return { code: null, message: 'Elegí el país donde querés consultar las plataformas.' };

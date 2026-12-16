@@ -3,7 +3,6 @@ import { QueryFooter } from '../../../src/remote-ui';
 import { adaptCountry, countryRatingLabel } from '../../../src/map-data';
 import { adaptAnime, adaptPublication } from '../../../src/api/remote';
 import { countryTop } from '../../../src/api/country-top';
-import { usePublications } from '../../../src/context/PublicationsContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -21,8 +20,6 @@ import { theme } from '../../../src/theme';
 import { WorldMap } from '../../../src/WorldMap';
 
 export default function CountryScreen() {
-  usePublications();
-
   const params = useLocalSearchParams<{
     pais?: string | string[];
     metric?: string | string[];

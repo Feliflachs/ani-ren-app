@@ -122,7 +122,7 @@ function DetalleAnime() {
   const writeReview = () =>
     router.push({ pathname: '/crear/review/escribir', params: { animeId: item.id } });
   const ownLists = lists.filter((list) => list.userId === currentUser.id);
-  const toggleList = (listId: string) => toggleAnime(currentUser.id, listId, item.id);
+  const toggleList = (listId: string) => toggleAnime(listId, item.id);
   const openStreamingPlatform = (url: string) => {
     Linking.openURL(url).catch(() =>
       setMessage('No se pudo abrir el enlace. Probá desde tu navegador.'),
@@ -344,7 +344,7 @@ function DetalleAnime() {
           ))}
         </View>
       </View>
-      
+
       <Section title="Puntuaciones de amigos" />
       {friendReviews.length ? (
         <ScrollView

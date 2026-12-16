@@ -19,7 +19,7 @@ function ListaScreen() {
   const params = useLocalSearchParams();
 
   const list = lists.find((item) => item.id === getParam(params.id));
-  const liked = isLiked(currentUser.id, getParam(params.id) ?? '');
+  const liked = isLiked(getParam(params.id) ?? '');
   if (!list)
     return (
       <Screen title="Lista" back>
@@ -38,7 +38,7 @@ function ListaScreen() {
   const animeIds = list.animeIds;
   const items = animeIds.map(findAnime).filter((item) => item !== undefined);
   const toggleLike = () => {
-    toggleListLike(currentUser.id, list.id);
+    toggleListLike(list.id);
   };
   return (
     <Screen title={list.ordered ? 'Top personal' : 'Lista de anime'} back>

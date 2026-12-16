@@ -731,13 +731,13 @@ export function PublicationCard({
   const { getFollowingIds, toggleFollowing } = useSocial();
   const author = findUser(review.userId);
   const item = findAnime(review.animeId);
-  const liked = user ? getLikedIds(user.id).includes(review.id) : false;
+  const liked = user ? getLikedIds().includes(review.id) : false;
   useQuery(
     user && user.id !== review.userId && author?.isFollowing === undefined
       ? `/users/${review.userId}`
       : undefined,
   );
-  const following = user ? getFollowingIds(user.id).includes(review.userId) : false;
+  const following = user ? getFollowingIds().includes(review.userId) : false;
   const openReview = () =>
     router.push({ pathname: '/inicio/review/[id]', params: { id: review.id } });
   return (
@@ -766,10 +766,7 @@ export function PublicationCard({
           <Text style={styles.reviewRating}>★ {review.rating.toFixed(1)}</Text>
         )}
         {feed && user && user.id !== review.userId && (
-          <FollowButton
-            following={following}
-            onPress={() => toggleFollowing(user.id, review.userId)}
-          />
+          <FollowButton following={following} onPress={() => toggleFollowing(review.userId)} />
         )}
       </View>
       <Pressable
@@ -808,7 +805,7 @@ export function PublicationCard({
           active={liked}
           disabled={!user}
           onPress={() => {
-            if (user) toggleLike(user.id, review.id);
+            if (user) toggleLike(review.id);
           }}
         />
         <SocialAction

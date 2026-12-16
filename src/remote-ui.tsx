@@ -97,7 +97,7 @@ export function withResources(
     return (
       <>
         <Component />
-        {/* Subsequent mutation failures are shown in the screen notice. */}
+        {/* Los errores de escrituras posteriores se muestran en el aviso de la pantalla. */}
       </>
     );
   };

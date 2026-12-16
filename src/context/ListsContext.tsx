@@ -1,13 +1,8 @@
-import { Fragment, type ReactNode } from 'react';
 import { useRemote } from './RemoteContext';
 import { lists, type AnimeList } from '../data';
-export function ListsProvider({ children }: { children: ReactNode }) {
-  return <Fragment>{children}</Fragment>;
-}
 export function useLists() {
   const store = useRemote();
   async function saveList(
-    _userId: string,
     draft: Pick<AnimeList, 'title' | 'description' | 'ordered' | 'animeIds'>,
     id?: string,
   ) {
@@ -20,12 +15,11 @@ export function useLists() {
   return {
     lists,
     saveList,
-    toggleAnime: async (userId: string, listId: string, animeId: string) => {
+    toggleAnime: async (listId: string, animeId: string) => {
       const list = lists.find((item) => item.id === listId);
       if (!list) return;
       try {
         await saveList(
-          userId,
           {
             title: list.title,
             description: list.description,
@@ -40,7 +34,7 @@ export function useLists() {
         store.report(e);
       }
     },
-    toggleLike: (_userId: string, id: string) =>
+    toggleLike: (id: string) =>
       store
         .action(`/lists/${id}/like`, {
           method: store.rawLists.get(id)?.likedByMe ? 'DELETE' : 'PUT',
@@ -52,6 +46,6 @@ export function useLists() {
               store.ingest({ ...raw, likedByMe: result.likedByMe, likeCount: result.likeCount });
           }
         }),
-    isLiked: (_userId: string, id: string) => !!store.rawLists.get(id)?.likedByMe,
+    isLiked: (id: string) => !!store.rawLists.get(id)?.likedByMe,
   };
 }

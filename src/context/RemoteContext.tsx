@@ -17,7 +17,7 @@ const Context = createContext<RemoteStore | null>(null);
 export function RemoteProvider({ children }: { children: ReactNode }) {
   const { api, user } = useSession();
   const [store] = useState(() => createRemoteStore(api));
-  // The authenticated profile is already validated before this provider is mounted.
+  // El perfil de la sesión ya fue validado antes de montar este provider.
   store.activate();
   store.ingest(user);
   return (
@@ -110,7 +110,7 @@ export function usePage(
       active = false;
     };
   }, [store, key, args, route, retry, revision, itemField]);
-  // Keep mounted comment threads and their expanded state while refreshing the same query.
+  // Al refrescar la misma consulta se conservan los hilos de comentarios abiertos.
   const sameQuery =
     state.key &&
     JSON.stringify(JSON.parse(state.key).slice(0, 2)) === JSON.stringify([route, query]);

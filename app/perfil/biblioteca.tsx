@@ -2,7 +2,6 @@ import { usePage } from '../../src/context/RemoteContext';
 import { QueryFooter } from '../../src/remote-ui';
 import { adaptAnime, adaptPublication } from '../../src/api/remote';
 import { useLists } from '../../src/context/ListsContext';
-import { usePublications } from '../../src/context/PublicationsContext';
 import { useCurrentUser } from '../../src/useCurrentUser';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -24,7 +23,6 @@ import { theme } from '../../src/theme';
 
 export default function BibliotecaScreen() {
   const { lists } = useLists();
-  usePublications();
 
   const currentUser = useCurrentUser();
 

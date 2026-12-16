@@ -30,7 +30,7 @@ function PosteoScreen() {
     setSaving(true);
     setError('');
     try {
-      const postId = await savePost(user.id, { text, spoiler, animeIds }, id);
+      const postId = await savePost({ text, spoiler, animeIds }, id);
       router.replace({ pathname: '/inicio/review/[id]', params: { id: postId } });
     } catch {
       setError('No pudimos guardar el posteo. Tu texto sigue acá; volvé a intentarlo.');

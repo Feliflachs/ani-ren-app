@@ -50,7 +50,7 @@ export function PerfilView({
   const isOwnProfile = user.id === currentUser.id;
   const canManage = isOwnProfile && !publicProfile;
   const following = followingIds.includes(user.id);
-  const isFriend = getFriendIds(currentUser.id).includes(user.id);
+  const isFriend = getFriendIds().includes(user.id);
   const favorites = user.favorites;
   useQuery(`/users/${user.id}`);
   const libraryPage = usePage(`/users/${user.id}/library`, { collection: 'watched', limit: 1 });

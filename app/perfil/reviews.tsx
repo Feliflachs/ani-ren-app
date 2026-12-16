@@ -3,7 +3,6 @@ import { QueryFooter } from '../../src/remote-ui';
 import { adaptPublication } from '../../src/api/remote';
 import { useLocalSearchParams } from 'expo-router';
 import { EmptyState, PublicationCard, Screen } from '../../src/components';
-import { usePublications } from '../../src/context/PublicationsContext';
 import { useCurrentUser } from '../../src/useCurrentUser';
 import { useDirectory } from '../../src/useDirectory';
 import { getParam } from '../../src/data';
@@ -12,7 +11,6 @@ export default function ReviewsScreen() {
   const params = useLocalSearchParams();
   const currentUser = useCurrentUser();
   const { findUser } = useDirectory();
-  usePublications();
   const user = findUser(getParam(params.id) ?? currentUser.id);
   const page = usePage(`/users/${getParam(params.id) ?? currentUser.id}/publications`, {
     collection: 'reviews',

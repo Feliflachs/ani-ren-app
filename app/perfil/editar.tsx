@@ -59,7 +59,7 @@ export default function EditarPerfilScreen() {
         image: avatar,
         avatarId,
       });
-      await saveFavorites(currentUser.id, favorites);
+      await saveFavorites(favorites);
       setName(name.trim());
       setDialog('saved');
     } catch (error) {

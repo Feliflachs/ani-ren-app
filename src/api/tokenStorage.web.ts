@@ -1,5 +1,5 @@
 import type { TokenStorage } from './session';
-// Web stores the token for the current tab only; native uses SecureStore.
+// En web el token dura solo mientras la pestaña está abierta; en el celu se usa SecureStore.
 const key = 'ani-ren.session-token.v1';
 export const tokenStorage: TokenStorage = {
   get: async () => (typeof window === 'undefined' ? null : window.sessionStorage.getItem(key)),

@@ -15,7 +15,6 @@ export type PublicationBase = {
 export type Review = PublicationBase & {
   kind: 'review';
   animeId: string;
-  // Los logs y reviews anteriores pueden no tener puntuación.
   rating?: number;
   date?: string;
 };
@@ -29,9 +28,6 @@ export type Post = PublicationBase & {
 };
 
 export type Publication = Review | Post;
-export type PublicationEntry =
-  | Omit<Review, 'likes' | 'comments'>
-  | Omit<Post, 'likes' | 'comments'>;
 
 export const normalizeTag = (value: string) =>
   value
@@ -40,9 +36,5 @@ export const normalizeTag = (value: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9_]/g, '');
 
-export function extractTags(text: string) {
-  return [...new Set((text.match(/#[\p{L}\p{N}_-]+/gu) ?? []).map(normalizeTag))].filter(Boolean);
-}
-
-export const publicationAnimeIds = (entry: PublicationEntry) =>
+export const publicationAnimeIds = (entry: Publication) =>
   entry.kind === 'review' ? [entry.animeId] : entry.animeIds;

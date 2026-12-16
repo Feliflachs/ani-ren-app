@@ -9,7 +9,6 @@ import { StyleSheet, View, Text, Button } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider, useSession } from '../src/context/SessionContext';
 import { theme } from '../src/theme';
-import { usePublications } from '../src/context/PublicationsContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -27,13 +26,12 @@ export default function RootLayout() {
 
 function SessionNavigation() {
   const { user, ready, error: sessionError, restore } = useSession();
-  const { ready: reviewsReady, loadError, loadPublications } = usePublications();
   const [loaded, error] = useFonts(Ionicons.font);
   useEffect(() => {
-    if (ready && reviewsReady && (loaded || error)) SplashScreen.hideAsync();
-  }, [loaded, error, ready, reviewsReady]);
-  if (!ready || !reviewsReady || (!loaded && !error)) return null;
-  if (sessionError || loadError)
+    if (ready && (loaded || error)) SplashScreen.hideAsync();
+  }, [loaded, error, ready]);
+  if (!ready || (!loaded && !error)) return null;
+  if (sessionError)
     return (
       <View
         style={{
@@ -43,11 +41,8 @@ function SessionNavigation() {
           backgroundColor: theme.colors.background,
         }}
       >
-        <Text style={{ color: theme.colors.text }}>{sessionError || loadError}</Text>
-        <Button
-          title="Reintentar"
-          onPress={() => void (sessionError ? restore() : loadPublications())}
-        />
+        <Text style={{ color: theme.colors.text }}>{sessionError}</Text>
+        <Button title="Reintentar" onPress={() => void restore()} />
       </View>
     );
   return (

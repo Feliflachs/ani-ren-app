@@ -15,7 +15,7 @@ import {
 } from '../data';
 import type { Publication } from '../publications';
 
-// DTO boundary: transport fields are adapted here, never used as application rules.
+// Frontera con la API: acá se adaptan los datos recibidos; no se usan como reglas de la app.
 export type Wire = Record<string, any>;
 const image = (url?: string) =>
   url ? { uri: mediaUrl(url) } : require('../../assets/mascota.png');
@@ -174,8 +174,8 @@ export function createRemoteStore(api: ApiClient) {
     if (owner !== identity) throw new Error('La sesión cambió.');
     if ((!options.method || options.method === 'GET') && startedRevision !== revision)
       return result;
-    // Hydrate reads before showing cards. A confirmed write must not depend on
-    // an auxiliary statistics request; invalidated reads will refresh its scores.
+    // Las lecturas se completan con estadísticas antes de mostrarse. Una escritura confirmada no
+    // depende de esa consulta auxiliar: las lecturas invalidadas refrescan los puntajes.
     const pendingAnime = new Map<string, Wire[]>();
     function collect(value: unknown) {
       if (!value || typeof value !== 'object') return;
@@ -316,10 +316,10 @@ export function createRemoteStore(api: ApiClient) {
         const index = reviews.findIndex((row) => row.id === result.deletedPublicationId);
         if (index >= 0) reviews.splice(index, 1);
       }
-      // Writes also affect derived reads (activity, profiles, Aura and feeds).
-      // Keep full invalidation until those dependencies are tracked explicitly.
-      // Likes update the entity above; clearing query responses prevents old
-      // detail/page payloads from restoring their previous counts on later loads.
+      // Una escritura afecta lecturas derivadas (actividad, perfiles, Aura y feeds),
+      // así que se invalida todo hasta que esas dependencias se registren una por una.
+      // El like ya actualizó la entidad arriba; limpiar la caché evita que respuestas
+      // viejas devuelvan los contadores anteriores.
       cache.clear();
       revision++;
       if (!likeOnly) feedRevision++;
